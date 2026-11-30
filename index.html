@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crave — Fast Food Ordering</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #29251f;
+      --muted: #716b63;
+      --paper: #fffaf1;
+      --card: #ffffff;
+      --accent: #d9432f;
+      --accent-dark: #b63222;
+      --line: #eee5d9;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    header {
+      padding: 22px 24px;
+      background: var(--accent);
+      color: white;
+    }
+
+    .header-inner, main {
+      width: min(100% - 32px, 1000px);
+      margin: 0 auto;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .tagline { margin: 4px 0 0; opacity: 0.9; }
+
+    main { padding: 32px 0 56px; }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 1.35rem;
+    }
+
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .food-card, .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 5px 18px rgb(65 45 20 / 5%);
+    }
+
+    .food-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .food-icon {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 auto;
+      border-radius: 14px;
+      background: #fff0dd;
+      font-size: 1.8rem;
+    }
+
+    .food-info { flex: 1; }
+    .food-info h3 { margin: 0 0 4px; font-size: 1rem; }
+    .food-info p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #dcd3c8;
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    input[type="number"] {
+      width: 66px;
+      padding: 9px;
+      text-align: center;
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+
+    input:focus, textarea:focus {
+      outline: 3px solid rgb(217 67 47 / 18%);
+      border-color: var(--accent);
+    }
+
+    .panel { padding: 22px; }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 650;
+      font-size: 0.92rem;
+    }
+
+    .full-width { grid-column: 1 / -1; }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 22px 0 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 1.1rem;
+      font-weight: 750;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--accent-dark); }
+    button:focus-visible { outline: 3px solid #f4a79c; outline-offset: 3px; }
+
+    #confirmation {
+      display: none;
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid #a8d5ad;
+      border-radius: 10px;
+      background: #effaf0;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 600px) {
+      .fields { grid-template-columns: 1fr; }
+      .full-width { grid-column: auto; }
+      main { padding-top: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <p class="brand">🍔 Crave</p>
+      <p class="tagline">Good food. Right to your door.</p>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="menu-heading">
+      <h2 id="menu-heading">Our menu</h2>
+      <div class="menu" id="menu"></div>
+    </section>
+
+    <section aria-labelledby="delivery-heading">
+      <h2 id="delivery-heading">Your order</h2>
+      <form class="panel" id="order-form">
+        <div class="fields">
+          <div>
+            <label for="customer-name">Name</label>
+            <input id="customer-name" name="name" autocomplete="name" required />
+          </div>
+          <div>
+            <label for="phone">Phone number</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel"
+                   placeholder="e.g. (555) 123-4567" required />
+          </div>
+          <div class="full-width">
+            <label for="address">Delivery address</label>
+            <textarea id="address" name="address" autocomplete="street-address"
+                      placeholder="Street, city, apartment or unit" required></textarea>
+          </div>
+        </div>
+
+        <div class="total-row">
+          <span>Total</span>
+          <span id="total">$0.00</span>
+        </div>
+        <button type="submit">Place order</button>
+        <div id="confirmation" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const menuItems = [
+      { name: "Classic Burger", description: "Beef, cheddar, lettuce", price: 8.99, icon: "🍔" },
+      { name: "Crispy Chicken", description: "Crunchy chicken sandwich", price: 7.99, icon: "🍗" },
+      { name: "Golden Fries", description: "Seasoned and crispy", price: 3.49, icon: "🍟" },
+      { name: "Cheese Pizza", description: "Hot, cheesy, and delicious", price: 9.49, icon: "🍕" },
+      { name: "Garden Salad", description: "Fresh greens and tomatoes", price: 6.99, icon: "🥗" },
+      { name: "Chocolate Shake", description: "Thick and creamy", price: 4.49, icon: "🥤" }
+    ];
+
+    const menu = document.querySelector("#menu");
+    const totalEl = document.querySelector("#total");
+    const form = document.querySelector("#order-form");
+    const confirmation = document.querySelector("#confirmation");
+    const money = amount => `$${amount.toFixed(2)}`;
+
+    menuItems.forEach((item, index) => {
+      const card = document.createElement("article");
+      card.className = "food-card";
+      card.innerHTML = `
+        <div class="food-icon" aria-hidden="true">${item.icon}</div>
+        <div class="food-info">
+          <h3>${item.name}</h3>
+          <p>${money(item.price)}</p>
+        </div>
+        <input type="number" min="0" max="20" value="0" step="1"
+               aria-label="Quantity of ${item.name}" data-index="${index}" />
+      `;
+      menu.append(card);
+    });
+
+    function selectedItems() {
+      return [...menu.querySelectorAll("input[type=number]")]
+        .map(input => ({ item: menuItems[Number(input.dataset.index)], quantity: Number(input.value) }))
+        .filter(entry => entry.quantity > 0);
+    }
+
+    function updateTotal() {
+      const total = selectedItems().reduce((sum, entry) =>
+        sum + entry.item.price * entry.quantity, 0);
+      totalEl.textContent = money(total);
+      confirmation.style.display = "none";
+    }
+
+    menu.addEventListener("input", updateTotal);
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const items = selectedItems();
+
+      if (items.length === 0) {
+        alert("Please choose at least one menu item.");
+        return;
+      }
+
+      const name = document.querySelector("#customer-name").value.trim();
+      const orderSummary = items
+        .map(({ item, quantity }) => `${quantity} × ${item.name}`)
+        .join(", ");
+
+      confirmation.innerHTML =
+        `<strong>Thanks, ${name}!</strong> Your order is ${orderSummary}. ` +
+        `Total: <strong>${totalEl.textContent}</strong>. ` +
+        `This is a demo confirmation—your order has not been sent to a restaurant.`;
+      confirmation.style.display = "block";
+      confirmation.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  </script>
+</body>
+</html>
