@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz"> <!-- Tilni o'zbekcha qildik -->
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crave — Fast Food Ordering</title>
+  <title>Shaurma Buyurtma - O'zbekcha</title>
   <style>
     :root {
       color-scheme: light;
@@ -173,62 +173,69 @@
 <body>
   <header>
     <div class="header-inner">
-      <p class="brand">🍔 Crave</p>
-      <p class="tagline">Good food. Right to your door.</p>
+      <!-- BU YERNI O'ZGARTIRING! -->
+      <p class="brand">🌮 Shaurma</p> <!-- Kafe nomingiz -->
+      <p class="tagline">Eng mazali va haqiqiy shavurma. To‘g‘ridan-to‘g‘ri uyingizga.</p> <!-- Tavsifingiz -->
     </div>
   </header>
 
   <main>
     <section aria-labelledby="menu-heading">
-      <h2 id="menu-heading">Our menu</h2>
-      <div class="menu" id="menu"></div>
+      <h2 id="menu-heading">Bizning menyu</h2>
+      <div class="menu" id="menu">
+        <!-- Barcha taomlar shu yerga JavaScript orqali qo'shiladi -->
+      </div>
     </section>
 
     <section aria-labelledby="delivery-heading">
-      <h2 id="delivery-heading">Your order</h2>
+      <h2 id="delivery-heading">Sizning buyurtmangiz</h2>
       <form class="panel" id="order-form">
         <div class="fields">
           <div>
-            <label for="customer-name">Name</label>
+            <label for="customer-name">Ismingiz</label>
             <input id="customer-name" name="name" autocomplete="name" required />
           </div>
           <div>
-            <label for="phone">Phone number</label>
+            <label for="phone">Telefon raqamingiz</label>
             <input id="phone" name="phone" type="tel" autocomplete="tel"
-                   placeholder="e.g. (555) 123-4567" required />
+                   placeholder="e.g. +998 93 123 4567" required />
           </div>
           <div class="full-width">
-            <label for="address">Delivery address</label>
+            <label for="address">Yetkazib berish manzili</label>
             <textarea id="address" name="address" autocomplete="street-address"
-                      placeholder="Street, city, apartment or unit" required></textarea>
+                      placeholder="Ko'cha, uy, kvartira" required></textarea>
           </div>
         </div>
 
         <div class="total-row">
-          <span>Total</span>
-          <span id="total">$0.00</span>
+          <span>Jami</span>
+          <span id="total">0 so‘m</span> <!-- Boshlang'ich jami -->
         </div>
-        <button type="submit">Place order</button>
+        <button type="submit">Buyurtma berish</button>
         <div id="confirmation" role="status" aria-live="polite"></div>
       </form>
     </section>
   </main>
 
   <script>
+    // BU YERNI O'ZGARTIRING!
+    // O'zingizning taomlaringiz va narxlaringiz ro'yxatini tuzing
     const menuItems = [
-      { name: "Classic Burger", description: "Beef, cheddar, lettuce", price: 8.99, icon: "🍔" },
-      { name: "Crispy Chicken", description: "Crunchy chicken sandwich", price: 7.99, icon: "🍗" },
-      { name: "Golden Fries", description: "Seasoned and crispy", price: 3.49, icon: "🍟" },
-      { name: "Cheese Pizza", description: "Hot, cheesy, and delicious", price: 9.49, icon: "🍕" },
-      { name: "Garden Salad", description: "Fresh greens and tomatoes", price: 6.99, icon: "🥗" },
-      { name: "Chocolate Shake", description: "Thick and creamy", price: 4.49, icon: "🥤" }
+      { name: "Klassik Shavurma", description: "Garnir, go'sht", price: 25000, icon: "🌮" }, // Masalan
+      { name: "Pishloqli Shavurma", description: "Qo'shimcha pishloq", price: 30000, icon: "🌮" }, // Masalan
+      { name: "Pepperoni Pitsa", description: "33 sm", price: 75000, icon: "🍕" }, // Masalan
+      { name: "Kola 1.5L", description: "Sovuq ichimlik", price: 12000, icon: "🥤" }, // Masalan
+      { name: "Salat", description: "Yangicha retsept", price: 15000, icon: "🥗" } // Masalan
+      // Boshqa taomlarni ham qo'shing
     ];
 
     const menu = document.querySelector("#menu");
     const totalEl = document.querySelector("#total");
     const form = document.querySelector("#order-form");
     const confirmation = document.querySelector("#confirmation");
-    const money = amount => `$${amount.toFixed(2)}`;
+
+    // Narxni chiroyli formatlash funksiyasi (so'm qo'shish uchun)
+    const formatPrice = amount => new Intl.NumberFormat('uz-UZ', { style: 'currency', currency: 'UZS', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(amount);
 
     menuItems.forEach((item, index) => {
       const card = document.createElement("article");
@@ -237,7 +244,8 @@
         <div class="food-icon" aria-hidden="true">${item.icon}</div>
         <div class="food-info">
           <h3>${item.name}</h3>
-          <p>${money(item.price)}</p>
+          <p>${item.description}</p>
+          <p style="margin-top: 4px; color: var(--accent); font-weight: 700;">${formatPrice(item.price)}</p>
         </div>
         <input type="number" min="0" max="20" value="0" step="1"
                aria-label="Quantity of ${item.name}" data-index="${index}" />
@@ -254,7 +262,7 @@
     function updateTotal() {
       const total = selectedItems().reduce((sum, entry) =>
         sum + entry.item.price * entry.quantity, 0);
-      totalEl.textContent = money(total);
+      totalEl.textContent = formatPrice(total); // Formatlangan jami narx
       confirmation.style.display = "none";
     }
 
@@ -265,7 +273,7 @@
       const items = selectedItems();
 
       if (items.length === 0) {
-        alert("Please choose at least one menu item.");
+        alert("Iltimos, kamida bitta taom tanlang."); // O'zbekcha ogohlantirish
         return;
       }
 
@@ -275,9 +283,9 @@
         .join(", ");
 
       confirmation.innerHTML =
-        `<strong>Thanks, ${name}!</strong> Your order is ${orderSummary}. ` +
-        `Total: <strong>${totalEl.textContent}</strong>. ` +
-        `This is a demo confirmation—your order has not been sent to a restaurant.`;
+        `<strong>Rahmat, ${name}!</strong> Sizning buyurtmangiz: ${orderSummary}. ` +
+        `Jami: <strong>${totalEl.textContent}</strong>. ` +
+        `Bu namuna—buyurtmangiz kafega yuborilmadi.`; // O'zbekcha tasdiqlash
       confirmation.style.display = "block";
       confirmation.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
